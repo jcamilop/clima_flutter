@@ -215,5 +215,23 @@ class _WeatherProviderElement extends AutoDisposeFutureProviderElement<Weather>
   String get city => (origin as WeatherProvider).city;
 }
 
+String _$weatherMessageHash() => r'76f7967eef94215ffa871734b7a32028c54c3950';
+
+/// See also [weatherMessage].
+@ProviderFor(weatherMessage)
+final weatherMessageProvider =
+    AutoDisposeFutureProvider<WeatherMessage>.internal(
+      weatherMessage,
+      name: r'weatherMessageProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$weatherMessageHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef WeatherMessageRef = AutoDisposeFutureProviderRef<WeatherMessage>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

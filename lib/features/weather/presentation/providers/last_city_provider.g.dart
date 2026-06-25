@@ -6,7 +6,7 @@ part of 'last_city_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$lastCityHash() => r'0ca3e67e6d264c2246b95b1283593337007bd523';
+String _$lastCityHash() => r'bb82271db8bea7a9a474497914b8e4233d32be33';
 
 /// See also [LastCity].
 @ProviderFor(LastCity)

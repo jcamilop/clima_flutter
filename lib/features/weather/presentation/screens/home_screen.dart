@@ -22,8 +22,11 @@ import 'package:clima_flutter/shared/widgets/loading_widget.dart';
 // Widget genérico de error (icono + mensaje + botón retry)
 import 'package:clima_flutter/shared/widgets/error_widget.dart';
 
-// Entidad Weather (dominio) — necesaria para pasar datos a los widgets hijos
+// Entidades de dominio — Weather para el clima, WeatherMessage para el mensaje
 import 'package:clima_flutter/features/weather/domain/entities/weather.dart';
+
+// Entidad del mensaje del clima — show/value para la tarjeta de mensaje
+import 'package:clima_flutter/features/weather/domain/entities/weather_message.dart';
 
 // Providers: weatherProvider(city) — FutureProvider.family que trae el clima
 import 'package:clima_flutter/features/weather/presentation/providers/weather_provider.dart';
@@ -35,6 +38,7 @@ import 'package:clima_flutter/features/weather/presentation/providers/last_city_
 // Widgets personalizados de clima
 import 'package:clima_flutter/features/weather/presentation/widgets/animated_background.dart';
 import 'package:clima_flutter/features/weather/presentation/widgets/weather_card.dart';
+import 'package:clima_flutter/features/weather/presentation/widgets/weather_message_card.dart';
 import 'package:clima_flutter/features/weather/presentation/widgets/hourly_forecast.dart';
 import 'package:clima_flutter/features/weather/presentation/widgets/weekly_forecast.dart';
 
@@ -67,6 +71,12 @@ class HomeScreen extends ConsumerWidget {
 
     // Condición climática para el fondo animado (por defecto "clear")
     final condition = weatherAsync.valueOrNull?.condition ?? 'clear';
+
+    // weatherMessageProvider — FutureProvider independiente que obtiene un mensaje
+    // aleatorio sobre el clima. Se carga en paralelo con el clima principal.
+    // valueOrNull: si falla o está cargando, messageAsync es null (no bloquea la UI)
+    final messageAsync = ref.watch(weatherMessageProvider);
+    final weatherMessage = messageAsync.valueOrNull;
 
     return Scaffold(
       body: Stack(
@@ -130,8 +140,11 @@ class HomeScreen extends ConsumerWidget {
                           onRetry: () => ref.invalidate(weatherProvider(city)),
                         ),
 
-                        // ESTADO DATA: renderiza el contenido del clima
-                        data: (weather) => _WeatherContent(weather: weather),
+                        // ESTADO DATA: renderiza el contenido del clima + mensaje
+                        data: (weather) => _WeatherContent(
+                          weather: weather,
+                          weatherMessage: weatherMessage,
+                        ),
                       ),
                     ),
                   ),
@@ -147,11 +160,16 @@ class HomeScreen extends ConsumerWidget {
 
 // _WeatherContent — WIDGET PRIVADO que muestra las tarjetas de clima.
 // Separado para mantener HomeScreen.build() más limpio y legible.
-// Es StatelessWidget porque no tiene estado — todo viene de weather
+// Recibe weather (datos del clima) y weatherMessage (mensaje de la API externa)
+// Es StatelessWidget porque no tiene estado — todo viene de los providers
 class _WeatherContent extends StatelessWidget {
   final Weather weather;
+  final WeatherMessage? weatherMessage;  // Mensaje opcional (null si falló la carga)
 
-  const _WeatherContent({required this.weather});
+  const _WeatherContent({
+    required this.weather,
+    this.weatherMessage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -170,6 +188,15 @@ class _WeatherContent extends StatelessWidget {
           windSpeed: weather.windSpeed,
           // formattedTime es una extensión de DateTime (datetime_extensions.dart)
           lastUpdated: weather.lastUpdated.formattedTime,
+        ),
+
+        const SizedBox(height: 16),
+
+        // Tarjeta de Fahrenheit + Mensaje del clima (nueva)
+        // Muestra: temperatura en °F y el mensaje de la API (o "No disponible")
+        WeatherMessageCard(
+          temperatureCelsius: weather.temperature,
+          message: weatherMessage,
         ),
 
         const SizedBox(height: 16),

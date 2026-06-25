@@ -15,6 +15,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:clima_flutter/features/weather/data/datasources/weather_remote_datasource.dart';
 import 'package:clima_flutter/features/weather/data/repositories/weather_repository_impl.dart';
 import 'package:clima_flutter/features/weather/domain/entities/weather.dart';
+import 'package:clima_flutter/features/weather/domain/entities/weather_message.dart';
 import 'package:clima_flutter/features/weather/domain/repositories/weather_repository.dart';
 import 'package:clima_flutter/features/weather/domain/usecases/get_weather.dart';
 
@@ -67,4 +68,22 @@ Future<Weather> weather(WeatherRef ref, String city) async {
 
   // Ejecuta el caso de uso: valida ciudad → repositorio → datasource → API → modelo → entidad
   return getWeather(city);
+}
+
+// Provider del Mensaje del Clima — FutureProvider independiente.
+// @riverpod genera: weatherMessageProvider (un FutureProvider.autoDispose<WeatherMessage>)
+// NO depende de la ciudad — la API de mensajes devuelve un mensaje aleatorio genérico.
+// Al ser un provider separado, el mensaje se carga en paralelo con el clima principal
+// y no bloquea la UI si falla (muestra "No disponible" en vez de un error crítico)
+@riverpod
+Future<WeatherMessage> weatherMessage(WeatherMessageRef ref) async {
+  // Obtiene el datasource directamente (no pasa por repositorio ni use case
+  // porque esta API no tiene lógica de negocio adicional)
+  final datasource = ref.watch(weatherRemoteDatasourceProvider);
+
+  // Llama al método del datasource: HTTP GET → parseo JSON → modelo
+  final model = await datasource.fetchWeatherMessage();
+
+  // Convierte el modelo a entidad de dominio pura
+  return model.toEntity();
 }

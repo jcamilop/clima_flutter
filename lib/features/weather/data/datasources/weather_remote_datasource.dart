@@ -15,6 +15,7 @@ import 'dart:convert';  // jsonDecode — convierte string HTTP body en objetos 
 import 'package:http/http.dart' as http;  // Paquete HTTP para peticiones web
 import 'package:clima_flutter/config/constants/app_constants.dart';  // URL, API key, timeout
 import 'package:clima_flutter/features/weather/data/models/weather_model.dart';  // Modelos a devolver
+import 'package:clima_flutter/features/weather/data/models/weather_message_model.dart';  // Modelo del mensaje API
 import 'package:clima_flutter/shared/services/logger_service.dart';  // Logging estructurado
 
 // WeatherApiException — EXCEPCIÓN PERSONALIZADA para errores de la API del clima.
@@ -197,6 +198,47 @@ class WeatherRemoteDatasource {
       AppLogger.error('Network error searching "$query"', e);
       throw const WeatherApiException(
         'No internet connection. Please check your network.',
+      );
+    }
+  }
+
+  // fetchWeatherMessage() — OBTIENE un mensaje aleatorio sobre el clima desde una API externa.
+  // La API devuelve: { "message": { "id": ..., "show": true/false, "value": "..." } }
+  // Retorna: Future<WeatherMessageModel> — el modelo con show y value
+  // Lanza: WeatherApiException si hay error de red o parseo
+  Future<WeatherMessageModel> fetchWeatherMessage() async {
+    // Construye la URL desde la constante definida en AppConstants
+    final uri = Uri.parse(AppConstants.weatherMessageUrl);
+
+    AppLogger.api('/weather-message', 'GET');
+
+    try {
+      final response = await _client.get(uri).timeout(AppConstants.httpTimeout);
+
+      if (response.statusCode == 200) {
+        AppLogger.info('Weather message fetched successfully');
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        return WeatherMessageModel.fromJson(json);
+      }
+
+      AppLogger.warning(
+        'Weather message API returned ${response.statusCode}',
+      );
+      throw WeatherApiException(
+        'Failed to fetch weather message',
+        statusCode: response.statusCode,
+      );
+    } on WeatherApiException {
+      rethrow;
+    } on http.ClientException catch (e) {
+      AppLogger.error('Network error fetching weather message', e);
+      throw const WeatherApiException(
+        'No internet connection. Please check your network.',
+      );
+    } on FormatException catch (e) {
+      AppLogger.error('Invalid JSON for weather message', e);
+      throw const WeatherApiException(
+        'Invalid response format from server.',
       );
     }
   }

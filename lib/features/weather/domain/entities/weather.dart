@@ -25,6 +25,11 @@ class Weather extends Equatable {
   final String cityName;                    // Nombre de la ciudad (ej: "Bello")
   final String country;                     // País (ej: "Colombia")
   final double temperature;                 // Temperatura actual en °C
+  // Getter: convierte la temperatura de Celsius a Fahrenheit.
+  // Fórmula: (°C × 9/5) + 32 = °F. Ej: 25°C → (25×9/5)+32 = 77°F
+  // Es un getter (no un campo) porque se CALCULA a partir de temperature.
+  // Vive en la entidad de dominio porque es lógica de negocio pura (sin IO, sin HTTP)
+  double get temperatureFahrenheit => (temperature * 9 / 5) + 32;
   final double feelsLike;                   // Sensación térmica en °C
   final String condition;                   // Condición textual (ej: "Partly cloudy")
   final String iconUrl;                     // URL del icono del clima

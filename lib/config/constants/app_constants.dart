@@ -13,6 +13,11 @@ class AppConstants {
   // Nombre visible de la app (se podría usar en títulos, meta tags, etc.)
   static const String appName = 'Clima Pro';
 
+  // URL de la API de mensajes del clima (AWS Lambda).
+  // Devuelve un mensaje aleatorio sobre el clima actual con un flag show/hide
+  static const String weatherMessageUrl =
+      'https://7kprjmvqqi3774ml47ulj3ciha0jqdlu.lambda-url.us-east-1.on.aws';
+
   // URL base de la API de WeatherAPI.com.
   // Todos los endpoints (forecast.json, search.json) se construyen sobre esta base
   static const String baseUrl = 'https://api.weatherapi.com/v1';
