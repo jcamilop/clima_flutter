@@ -91,7 +91,12 @@ class HomeScreen extends ConsumerWidget {
               // onRefresh: cuando el usuario hace PULL-TO-REFRESH,
               // invalida el provider para que se recargue desde la API
               onRefresh: () async {
+                // Invalida AMBOS providers: clima y mensaje.
+                // Al invalidar, Riverpod los RECREA la próxima vez que se watch().
+                // El datasource de mensaje tiene retry interno (3 intentos) para
+                // maximizar la probabilidad de obtener un show: true
                 ref.invalidate(weatherProvider(city));
+                ref.invalidate(weatherMessageProvider);
               },
               child: CustomScrollView(
                 // BouncingScrollPhysics: efecto de rebote al llegar al borde
